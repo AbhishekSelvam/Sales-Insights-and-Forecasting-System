@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Prediction Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+
+<body>
+  <h1>Prediction Dashboard</h1>
+  <div class="top-nav">
+    <div class="nav-buttons">
+      <button onclick="showPredictSection('graph')">Graph</button>
+      <button onclick="showPredictSection('summary')">Summary</button>
+      <button onclick="showPredictSection('insights')">Forecast Insights</button>
+    </div>
+  </div>
+
+  <div id="summarySection">
+    <div class="summary-section1">
+      <h3>Prediction Insights</h3>
+      <div class="summary-content">
+        {{ summary | safe }}
+      </div>
+    </div>
+  </div>
+
+
+  <div style="text-align:center; margin-top:30px;">
+
+
+
+    <div id="graphSection">
+
+      <h2 style="text-align:center;">📊 Prediction Graphs</h2>
+
+      <div class="graph-container">
+
+        <!-- TOP ROW -->
+        <div class="top-row">
+          <div id="predictionChart" class="chart"></div>
+          <div id="regionChart" class="chart"></div>
+        </div>
+
+        <!-- BOTTOM CENTER -->
+        <div class="bottom-row">
+          <div id="productChart" class="chart large"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+    <script>
+      const months = JSON.parse('{{ months | tojson | safe }}')
+      const predictedSales = JSON.parse('{{ predicted_sales | tojson | safe }}')
+      const regionForecast = JSON.parse('{{ region_forecast | tojson | safe }}')
+      const productForecast = JSON.parse('{{ product_forecast | tojson | safe }}')
+
+
+      Plotly.newPlot("predictionChart", [{
+        x: months,
+        y: predictedSales,
+        type: "scatter",
+        mode: "lines+markers"
+      }], { title: "Estimated Sales (Next 6 Months)", height: 300 })
+
+
+      Plotly.newPlot("regionChart", [{
+        x: Object.keys(regionForecast),
+        y: Object.values(regionForecast),
+        type: "bar"
+      }], { title: "Estimated Region Sales", height: 300 })
+
+
+      Plotly.newPlot("productChart", [{
+        x: Object.keys(productForecast),
+        y: Object.values(productForecast),
+        type: "bar"
+      }], { title: "Top Products (Predicted)", height: 350 })
+    </script>
+
+
+
+  </div>
+
+
+  <div id="insightsSection">
+    <div class="summary-box">
+
+      <h2>📊 Forecast Insights</h2>
+
+      <ul>
+        {% for item in summary_points %}
+        <li class="summary-item">
+          {{ item.title }}
+          <span class="tooltip">{{ item.reason }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+
+    </div>
+  </div>
+  <script>
+    function showPredictSection(section) {
+      document.getElementById("graphSection").style.display = "none";
+      document.getElementById("summarySection").style.display = "none";
+      document.getElementById("insightsSection").style.display = "none";
+
+      if (section === "graph") {
+        document.getElementById("graphSection").style.display = "block";
+      }
+      else if (section === "summary") {
+        document.getElementById("summarySection").style.display = "block";
+      }
+      else if (section === "insights") {
+        document.getElementById("insightsSection").style.display = "block";
+      }
+    }
+  </script>
+
+
+
+</body>
+
+</html>

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+    <title>Results</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+
+<body>
+
+
+    <div class="main-title">
+        <h1>Sales Insights System</h1>
+
+    </div>
+    <div class="top-nav">
+        <div class="nav-buttons">
+            <button onclick="showSection('dashboard')">Dashboard</button>
+            <button onclick="showSection('summary')">Summary</button>
+            <button onclick="showSection('chat')">Chat Bot</button>
+        </div>
+    </div>
+    <div id="dashboardSection">
+
+        <div class="kpi-container">
+
+
+            <div class="kpi-card">
+                <h3>Total Rows</h3>
+                <p>{{ total_rows }}</p>
+            </div>
+
+            <div class="kpi-card">
+                <h3>Total Columns</h3>
+                <p>{{ total_columns }}</p>
+            </div>
+
+            <div class="kpi-card">
+                <h3>Best Model</h3>
+                <p>{{ best_model }}</p>
+            </div>
+
+            <div class="kpi-card">
+                <h3>R² Score</h3>
+                <p>{{ r2 }}</p>
+            </div>
+
+            <div class="kpi-card">
+                <h3>MAE</h3>
+                <p>{{ mae }}</p>
+            </div>
+
+        </div>
+
+
+
+        <div class="charts-grid">
+
+            <div class="feature-card fade-in">
+                <h3>Monthly Sales Trend</h3>
+                <div id="salesTrend" class="chart"></div>
+            </div>
+
+            <div class="feature-card fade-in">
+                <h3>Cumulative Sales Growth</h3>
+                <div id="cumulativeSales"></div>
+            </div>
+
+            <div class="feature-card fade-in">
+                <h3>Monthly Profit Trend</h3>
+                <div id="profitTrend" class="chart"></div>
+            </div>
+
+            <div class="feature-card fade-in">
+                <h3>Monthly Order Count</h3>
+                <div id="orderTrend" class="chart"></div>
+            </div>
+
+            <div class="feature-card fade-in">
+                <h3>Sales by Category</h3>
+                <div id="salesCategory" class="chart"></div>
+            </div>
+
+            <div class="feature-card fade-in">
+                <h3>Profit by Category</h3>
+                <div id="profitCategory" class="chart"></div>
+            </div>
+
+            <div class="feature-card fade-in">
+                <h3>Sales by Region</h3>
+                <div id="salesRegion" class="chart"></div>
+            </div>
+
+            <div class="feature-card fade-in">
+                <h3>Sales by Segment</h3>
+                <div id="salesSegment" class="chart"></div>
+            </div>
+
+
+
+            <div class="feature-card fade-in">
+                <h3>Discount vs Profit</h3>
+                <div id="discountProfit" class="chart"></div>
+            </div>
+
+
+        </div>
+    </div>
+
+    <div id="summarySection">
+
+        <div class="summary-section fade-in">
+
+            <h2>Insights Summary</h2>
+
+            <div class="summary-text">
+                <p>{{ summary_text }}</p>
+                
+            </div>
+
+            <h3>Suggestions</h3>
+
+            <div class="summary-text">
+                {% for line in suggestion_lines %}
+                <p class="summary-para suggestion">{{ line }}</p>
+                {% endfor %}
+            </div>
+
+        </div>
+
+    </div>
+    <div id="chatSection">
+
+        <div class="chat-title fade-in">
+            <h2>Ask Your Data Assistant</h2>
+
+        </div>
+
+        <div class="chat-container fade-in">
+
+            <div class="chat-input-box">
+
+                <input type="text" id="userInput" placeholder="Ask your data anything...">
+                <button class="mic-btn">🎤</button>
+                <button class="send-btn" onclick="sendQuestion()">➤</button>
+            </div>
+
+
+            <div id="chatBox"></div>
+
+        </div>
+
+        <div class="predict-section">
+            <a href="/predict">
+                <button class="predict-btn">Predict</button>
+            </a>
+        </div>
+    </div>
+
+    <script>
+
+        const monthlySales = JSON.parse('{{ monthly_sales | tojson | safe }}')
+        const monthlyProfit = JSON.parse('{{ monthly_profit | tojson | safe }}')
+        const monthlyOrders = JSON.parse('{{ monthly_orders | tojson | safe }}')
+        const salesCategory = JSON.parse('{{ sales_by_category | tojson | safe }}')
+        const profitCategory = JSON.parse('{{ profit_by_category | tojson | safe }}')
+        const regionSales = JSON.parse('{{ sales_by_region | tojson | safe }}');
+        const segmentSales = JSON.parse('{{ sales_by_segment | tojson | safe }}')
+
+        const cumulativeSales = JSON.parse('{{ cumulative_sales | tojson | safe }}')
+        const discountProfit = JSON.parse('{{ discount_profit_scatter | tojson | safe }}')
+
+        console.log(regionSales);
+
+        const layout = {
+            height: 190,
+            margin: { t: 20, l: 40, r: 10, b: 30 }
+        }
+
+        const config = {
+            staticPlot: true
+        }
+
+        Plotly.newPlot("salesTrend", [{
+            x: Object.keys(monthlySales),
+            y: Object.values(monthlySales),
+            type: "scatter",
+            mode: "lines+markers"
+        }], layout, config)
+        Plotly.newPlot("cumulativeSales", [{
+            x: Object.keys(cumulativeSales),
+            y: Object.values(cumulativeSales),
+            type: "scatter",
+            mode: "lines",
+            fill: "tozeroy"
+        }], layout, { displayModeBar: false });
+
+        Plotly.newPlot("profitTrend", [{
+            x: Object.keys(monthlyProfit),
+            y: Object.values(monthlyProfit),
+            type: "scatter",
+            mode: "lines+markers"
+        }], layout, config)
+
+        Plotly.newPlot("orderTrend", [{
+            x: Object.keys(monthlyOrders),
+            y: Object.values(monthlyOrders),
+            type: "bar"
+        }], layout, config)
+
+        Plotly.newPlot("salesCategory", [{
+            labels: Object.keys(salesCategory),
+            values: Object.values(salesCategory),
+            type: "pie"
+        }], layout, config)
+
+        Plotly.newPlot("profitCategory", [{
+            x: Object.keys(profitCategory),
+            y: Object.values(profitCategory),
+            type: "bar"
+        }], {
+            height: 200,
+            margin: { t: 20, l: 40, r: 10, b: 30 }
+        }, config);
+
+        Plotly.newPlot("salesRegion", [{
+            x: Object.keys(regionSales),
+            y: Object.values(regionSales),
+            type: "bar"
+        }], {
+            height: 200,
+            margin: { t: 20, l: 40, r: 10, b: 30 }
+        }, config);
+
+        Plotly.newPlot("salesSegment", [{
+            labels: Object.keys(segmentSales),
+            values: Object.values(segmentSales),
+            type: "pie"
+        }], layout, config)
+
+
+        Plotly.newPlot("discountProfit", [{
+            x: discountProfit.discount,
+            y: discountProfit.profit,
+            mode: "markers",
+            type: "scatter"
+        }], layout, config)
+
+
+        function sendQuestion() {
+            const input = document.getElementById("userInput").value
+
+            fetch("/ask", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ question: input })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    const chatBox = document.getElementById("chatBox")
+
+
+
+                    chatBox.innerHTML += `
+    <div class="user-msg">${input}</div>
+    <div class="bot-msg">${data.answer}</div>
+`
+
+                    chatBox.scrollTop = chatBox.scrollHeight
+
+                    document.getElementById("userInput").value = ""
+                })
+        }
+    </script>
+
+    <script>
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("show");
+                }
+            });
+        }, {
+            threshold: 0.1
+        });
+
+        document.querySelectorAll(".fade-in").forEach(el => {
+            observer.observe(el);
+        });
+    </script>
+    <script>
+        function showSection(section) {
+            document.getElementById("dashboardSection").style.display = "none";
+            document.getElementById("summarySection").style.display = "none";
+            document.getElementById("chatSection").style.display = "none";
+
+            if (section === "dashboard") {
+                document.getElementById("dashboardSection").style.display = "block";
+            }
+            else if (section === "summary") {
+                document.getElementById("summarySection").style.display = "block";
+            }
+            else if (section === "chat") {
+                document.getElementById("chatSection").style.display = "block";
+            }
+        }
+    </script>
+
+</body>
+
+</html>

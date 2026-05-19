@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Sales Insights System</title>
+    <link rel="stylesheet" href="{{url_for('static', filename='css/style.css')}}">
+</head>
+
+<body>
+
+
+    <div class="header">
+        <h1>Sales Insights & Prediction System</h1>
+        <p>Upload your dataset to generate dashboards, insights, and future predictions</p>
+    </div>
+
+    <div class="upload-container">
+
+        <form method="POST" action="/upload" enctype="multipart/form-data">
+
+            <label for="fileInput" class="upload-box">
+                <p>📂 Drop your sales data</p>
+                <span>or click to upload (.csv, .xlsx)</span>
+            </label>
+
+            <input type="file" id="fileInput" name="dataset" accept=".csv,.xlsx" hidden>
+
+        </form>
+
+    </div>
+    <div class="features">
+        <span>📊 Interactive Dashboards</span>
+        <span>📈 Sales Prediction</span>
+        <span>🤖 Smart Insights</span>
+    </div>
+    <div class="side left">
+        <h3>Why use this?</h3>
+        <p>Analyze your sales data instantly and make smarter business decisions.</p>
+    </div>
+
+    <div class="side right">
+        <h3>What you get</h3>
+        <p>Interactive dashboards, future predictions, and smart insights.</p>
+    </div>
+    <div class="floating-icon" style="left:8%;">📊</div>
+<div class="floating-icon" style="right:8%;">📈</div>
+
+    <script>
+        document.getElementById("fileInput").addEventListener("change", function () {
+            this.form.submit();
+        });
+    </script>
+
+</body>
+
+</html>
